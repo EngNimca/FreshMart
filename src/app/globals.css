@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #23734d;
+  --color-primary-dark: #164b35;
+  --color-primary-hover: #18583b;
+  --color-accent: #f4c64e;
+  --color-mint: #eaf5ed;
+  --color-cream: #fff9e9;
+  --color-background: #f7f8f5;
+  --color-foreground: #17251d;
+  --color-muted: #58675f;
+  --color-border: #e1e7e0;
+  --color-success: #23734d;
+  --color-error: #b42318;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter);
+  --font-heading: var(--font-jakarta);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-inter), sans-serif;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-jakarta), sans-serif;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+::selection {
+  background: var(--color-mint);
+  color: var(--color-primary-dark);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 4px;
+}
+
+@utility site-container {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: 16px;
+
+  @media (min-width: 768px) {
+    padding-inline: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Section spacing */
+@utility section-spacing {
+  padding-block: 32px;
+
+  @media (min-width: 768px) {
+    padding-block: 48px;
+  }
+
+  @media (min-width: 1024px) {
+    padding-block: 64px;
+  }
+}
+
+/* Responsive product grid */
+@utility product-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+
+  @media (min-width: 360px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Section heading */
+@utility section-title {
+  font-family: var(--font-jakarta), sans-serif;
+  font-size: clamp(24px, 3vw, 36px);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-foreground);
+}
+
+/* Section description */
+@utility section-description {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--color-muted);
+}
