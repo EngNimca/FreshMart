@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+
+import Header from "@/components/layout/Header";
+import Footer from "@/components/layout/Footer";
+import { ShopProvider } from "@/context/ShopContext";
+
 import "./globals.css";
 
 const inter = Inter({
@@ -31,7 +37,19 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${inter.variable} ${jakarta.variable}`}>
-      <body className="antialiased">{children}</body>
+      <body className="flex min-h-screen flex-col antialiased">
+
+        <ShopProvider>
+
+          <Header />
+
+          {children}
+
+          <Footer />
+
+        </ShopProvider>
+
+      </body>
     </html>
   );
 }
