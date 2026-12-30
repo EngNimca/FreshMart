@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { siteConfig } from "@/lib/site";
 
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -37,15 +38,79 @@ export async function generateMetadata({
   if (!product) {
     return {
       title: "Product not found",
+      robots: {
+        index: false,
+        follow: true,
+      },
     };
   }
 
+  const path = `/shop/${product.slug}`;
+
+  const image =
+    product.image ??
+    getLocalImage(
+      `/images/products/${product.slug}`
+    );
+
+  const canonical = siteConfig.url
+    ? new URL(path, siteConfig.url).toString()
+    : undefined;
+
+  const socialImage =
+    image && siteConfig.url
+      ? new URL(image, siteConfig.url).toString()
+      : undefined;
+
+  const title = product.name;
+  const description = product.description;
+
   return {
-    title: product.name,
-    description: product.description,
+    title,
+    description,
+
+    alternates: canonical
+      ? {
+          canonical,
+        }
+      : undefined,
+
+    openGraph: {
+      type: "website",
+      siteName: siteConfig.name,
+      locale: siteConfig.locale,
+      title,
+      description,
+      url: canonical,
+
+      ...(socialImage
+        ? {
+            images: [
+              {
+                url: socialImage,
+                alt: product.name,
+              },
+            ],
+          }
+        : {}),
+    },
+
+    twitter: {
+      card: socialImage
+        ? "summary_large_image"
+        : "summary",
+
+      title,
+      description,
+
+      ...(socialImage
+        ? {
+            images: [socialImage],
+          }
+        : {}),
+    },
   };
 }
-
 export default async function ProductDetailsPage({
   params,
 }: ProductPageProps) {

@@ -1,5 +1,14 @@
 import type { NextConfig } from "next";
 
+import { siteConfig } from "./src/lib/site";
+
+const privateRoutes = [
+  "/cart",
+  "/wishlist",
+  "/checkout",
+  "/order-confirmation",
+];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
 
@@ -15,6 +24,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/:path*",
+
         headers: [
           {
             key: "X-Content-Type-Options",
@@ -30,15 +40,40 @@ const nextConfig: NextConfig = {
           },
           {
             key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=()",
+            value:
+              "camera=(), microphone=(), geolocation=()",
           },
           {
             key: "Content-Security-Policy",
-            value:
-              "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'",
+            value: [
+              "frame-ancestors 'none'",
+              "object-src 'none'",
+              "base-uri 'self'",
+              "form-action 'self'",
+            ].join("; "),
           },
+
+          ...(!siteConfig.indexable
+            ? [
+                {
+                  key: "X-Robots-Tag",
+                  value: "noindex, follow",
+                },
+              ]
+            : []),
         ],
       },
+
+      ...privateRoutes.map((route) => ({
+        source: route,
+
+        headers: [
+          {
+            key: "X-Robots-Tag",
+            value: "noindex, follow",
+          },
+        ],
+      })),
     ];
   },
 };

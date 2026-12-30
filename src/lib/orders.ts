@@ -9,6 +9,8 @@ import type {
   DeliveryMethod,
 } from "@/types/shop";
 
+import type { ProductUnit } from "@/types/product";
+
 import { getProduct } from "@/data/products";
 
 import {
@@ -26,6 +28,8 @@ const providerLabels: Record<MobileMoneyProvider, string> = {
   sahal: "SAHAL",
 };
 
+// Validate stored objects safely.
+
 function isRecord(
   value: unknown
 ): value is Record<string, unknown> {
@@ -36,6 +40,28 @@ function isRecord(
   );
 }
 
+// Validate delivery methods.
+
+function isDeliveryMethod(
+  value: unknown
+): value is DeliveryMethod {
+  return value === "delivery" || value === "pickup";
+}
+
+// Validate payment methods.
+
+function isPaymentMethod(
+  value: unknown
+): value is PaymentMethod {
+  return (
+    value === "cash" ||
+    value === "mobile-money" ||
+    value === "mastercard"
+  );
+}
+
+// Validate mobile money providers.
+
 export function isMobileMoneyProvider(
   value: unknown
 ): value is MobileMoneyProvider {
@@ -45,6 +71,22 @@ export function isMobileMoneyProvider(
     value === "sahal"
   );
 }
+
+// Validate shopping quantities.
+
+function isValidQuantity(
+  quantity: unknown,
+  unit: ProductUnit
+): quantity is number {
+  return (
+    typeof quantity === "number" &&
+    Number.isFinite(quantity) &&
+    quantity > 0 &&
+    quantity === normalizeQuantity(quantity, unit)
+  );
+}
+
+// Display the selected payment method.
 
 export function getPaymentLabel(
   payment: PaymentMethod,
@@ -66,6 +108,8 @@ export function getPaymentLabel(
     : "Cash on delivery (demo)";
 }
 
+// Create a validated demonstration order.
+
 export function createOrder(
   cartItems: CartLine[],
   deliveryMethod: DeliveryMethod,
@@ -76,30 +120,69 @@ export function createOrder(
     throw new Error("Cannot create an empty order.");
   }
 
+  if (!isDeliveryMethod(deliveryMethod)) {
+    throw new Error("Invalid delivery method.");
+  }
+
+  if (!isPaymentMethod(paymentMethod)) {
+    throw new Error("Invalid payment method.");
+  }
+
   if (
     paymentMethod === "mobile-money" &&
     !isMobileMoneyProvider(paymentProvider)
   ) {
-    throw new Error("Select a valid mobile money provider.");
+    throw new Error(
+      "Select a valid mobile money provider."
+    );
   }
 
+  const seenProducts = new Set<string>();
+
   const items = cartItems.map(({ product, quantity }) => {
-    const validQuantity = normalizeQuantity(
+
+    // Look up the product from the catalogue.
+    const catalogueProduct = getProduct(product.slug);
+
+    if (!catalogueProduct) {
+      throw new Error("Product not found.");
+    }
+
+    // Prevent duplicate order lines.
+    if (seenProducts.has(catalogueProduct.slug)) {
+      throw new Error("Duplicate product in order.");
+    }
+
+    seenProducts.add(catalogueProduct.slug);
+
+    // Validate the selected amount.
+    if (
+      !isValidQuantity(
+        quantity,
+        catalogueProduct.unit
+      )
+    ) {
+      throw new Error("Invalid product quantity.");
+    }
+
+    // Always calculate using the catalogue price.
+    const subtotal = calculateSubtotal(
+      catalogueProduct.priceCents,
       quantity,
-      product.unit
+      catalogueProduct.unit
     );
 
+    if (!Number.isSafeInteger(subtotal)) {
+      throw new Error("Invalid item subtotal.");
+    }
+
     return {
-      slug: product.slug,
-      name: product.name,
-      unit: product.unit,
-      quantity: validQuantity,
-      unitPriceCents: product.priceCents,
-      subtotal: calculateSubtotal(
-        product.priceCents,
-        validQuantity,
-        product.unit
-      ),
+      slug: catalogueProduct.slug,
+      name: catalogueProduct.name,
+      unit: catalogueProduct.unit,
+      quantity,
+      unitPriceCents: catalogueProduct.priceCents,
+      subtotal,
     };
   });
 
@@ -113,21 +196,30 @@ export function createOrder(
     deliveryMethod
   );
 
+  const total = subtotal + deliveryFee;
+
+  if (!Number.isSafeInteger(total)) {
+    throw new Error("Invalid order total.");
+  }
+
   return {
     id: `FM-${crypto.randomUUID()}`,
     createdAt: new Date().toISOString(),
     items,
     subtotal,
     deliveryFee,
-    total: subtotal + deliveryFee,
+    total,
     deliveryMethod,
     paymentMethod,
 
-    ...(paymentMethod === "mobile-money"
+    ...(paymentMethod === "mobile-money" &&
+    isMobileMoneyProvider(paymentProvider)
       ? { paymentProvider }
       : {}),
   };
 }
+
+// Save only approved non-sensitive receipt information.
 
 export function saveOrder(order: Order): boolean {
   if (typeof window === "undefined") {
@@ -135,10 +227,10 @@ export function saveOrder(order: Order): boolean {
   }
 
   try {
-    // Save only the approved receipt fields.
     const safeOrder: Order = {
       id: order.id,
       createdAt: order.createdAt,
+
       items: order.items.map((item) => ({
         slug: item.slug,
         name: item.name,
@@ -147,6 +239,7 @@ export function saveOrder(order: Order): boolean {
         unitPriceCents: item.unitPriceCents,
         subtotal: item.subtotal,
       })),
+
       subtotal: order.subtotal,
       deliveryFee: order.deliveryFee,
       total: order.total,
@@ -159,9 +252,18 @@ export function saveOrder(order: Order): boolean {
         : {}),
     };
 
+    // Validate the receipt before saving it.
+    const validatedOrder = parseOrder(
+      JSON.stringify(safeOrder)
+    );
+
+    if (!validatedOrder) {
+      return false;
+    }
+
     window.localStorage.setItem(
       STORAGE_KEY,
-      JSON.stringify(safeOrder)
+      JSON.stringify(validatedOrder)
     );
 
     window.dispatchEvent(new Event(ORDER_EVENT));
@@ -171,6 +273,8 @@ export function saveOrder(order: Order): boolean {
     return false;
   }
 }
+
+// Retrieve the current stored order.
 
 export function getOrderSnapshot():
   | string
@@ -187,9 +291,13 @@ export function getOrderSnapshot():
   }
 }
 
+// Server-side rendering snapshot.
+
 export function getServerOrderSnapshot(): undefined {
   return undefined;
 }
+
+// Subscribe to order storage updates.
 
 export function subscribeOrder(
   callback: () => void
@@ -207,9 +315,15 @@ export function subscribeOrder(
     }
   }
 
-  window.addEventListener("storage", handleStorage);
+  window.addEventListener(
+    "storage",
+    handleStorage
+  );
 
-  window.addEventListener(ORDER_EVENT, callback);
+  window.addEventListener(
+    ORDER_EVENT,
+    callback
+  );
 
   return () => {
     window.removeEventListener(
@@ -223,6 +337,8 @@ export function subscribeOrder(
     );
   };
 }
+
+// Validate a receipt restored from browser storage.
 
 export function parseOrder(
   stored: string | null | undefined
@@ -238,36 +354,43 @@ export function parseOrder(
       return null;
     }
 
+    // Validate order identity and date.
+
     if (
       typeof order.id !== "string" ||
-      order.id.length === 0 ||
+      order.id.trim().length === 0 ||
+      order.id.length > 100 ||
       typeof order.createdAt !== "string" ||
       !Number.isFinite(Date.parse(order.createdAt))
     ) {
       return null;
     }
 
-    if (
-      order.deliveryMethod !== "delivery" &&
-      order.deliveryMethod !== "pickup"
-    ) {
+    // Validate delivery and payment.
+
+    if (!isDeliveryMethod(order.deliveryMethod)) {
+      return null;
+    }
+
+    if (!isPaymentMethod(order.paymentMethod)) {
       return null;
     }
 
     if (
-      order.paymentMethod !== "cash" &&
-      order.paymentMethod !== "mobile-money" &&
-      order.paymentMethod !== "mastercard"
-    ) {
-      return null;
-    }
-
-    if (
-      order.paymentProvider !== undefined &&
+      order.paymentMethod === "mobile-money" &&
       !isMobileMoneyProvider(order.paymentProvider)
     ) {
       return null;
     }
+
+    if (
+      order.paymentMethod !== "mobile-money" &&
+      order.paymentProvider !== undefined
+    ) {
+      return null;
+    }
+
+    // Validate order items.
 
     if (
       !Array.isArray(order.items) ||
@@ -277,6 +400,7 @@ export function parseOrder(
     }
 
     const items: Order["items"] = [];
+    const seenProducts = new Set<string>();
 
     for (const value of order.items as unknown[]) {
       if (!isRecord(value)) {
@@ -287,6 +411,12 @@ export function parseOrder(
         return null;
       }
 
+      if (seenProducts.has(value.slug)) {
+        return null;
+      }
+
+      seenProducts.add(value.slug);
+
       const product = getProduct(value.slug);
 
       if (!product) {
@@ -294,13 +424,15 @@ export function parseOrder(
       }
 
       if (
-        typeof value.quantity !== "number" ||
-        !Number.isFinite(value.quantity) ||
-        value.quantity !==
-          normalizeQuantity(value.quantity, product.unit)
+        !isValidQuantity(
+          value.quantity,
+          product.unit
+        )
       ) {
         return null;
       }
+
+      // Preserve historical receipt prices.
 
       if (
         typeof value.unitPriceCents !== "number" ||
@@ -316,7 +448,10 @@ export function parseOrder(
         product.unit
       );
 
-      if (!Number.isSafeInteger(subtotal)) {
+      if (
+        !Number.isSafeInteger(subtotal) ||
+        value.subtotal !== subtotal
+      ) {
         return null;
       }
 
@@ -330,6 +465,8 @@ export function parseOrder(
       });
     }
 
+    // Recalculate the complete order.
+
     const subtotal = items.reduce(
       (sum, item) => sum + item.subtotal,
       0
@@ -340,7 +477,19 @@ export function parseOrder(
       order.deliveryMethod
     );
 
-    if (!Number.isSafeInteger(subtotal + deliveryFee)) {
+    const total = subtotal + deliveryFee;
+
+    if (!Number.isSafeInteger(total)) {
+      return null;
+    }
+
+    // Reject inconsistent stored totals.
+
+    if (
+      order.subtotal !== subtotal ||
+      order.deliveryFee !== deliveryFee ||
+      order.total !== total
+    ) {
       return null;
     }
 
@@ -350,7 +499,8 @@ export function parseOrder(
       items,
       subtotal,
       deliveryFee,
-      total: subtotal + deliveryFee,
+      total,
+
       deliveryMethod: order.deliveryMethod,
       paymentMethod: order.paymentMethod,
 
