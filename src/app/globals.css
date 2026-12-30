@@ -20,6 +20,8 @@
   --font-heading: var(--font-jakarta);
 }
 
+/* Global page styles */
+
 html {
   scroll-behavior: smooth;
 }
@@ -39,6 +41,8 @@ h6 {
   font-family: var(--font-jakarta), sans-serif;
 }
 
+/* Button behavior */
+
 button:not(:disabled) {
   cursor: pointer;
 }
@@ -47,15 +51,147 @@ button:disabled {
   cursor: not-allowed;
 }
 
+/* Text selection */
+
 ::selection {
   background: var(--color-mint);
   color: var(--color-primary-dark);
 }
 
+/* Accessible focus for buttons, links and other controls */
+
 :focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 4px;
 }
+
+/* =========================================
+   GLOBAL FORM FIELD DESIGN
+========================================= */
+
+/* Smooth input transitions */
+
+:is(
+  input:not(
+    [type="checkbox"],
+    [type="radio"],
+    [type="range"],
+    [type="file"],
+    [type="color"],
+    [type="button"],
+    [type="submit"],
+    [type="reset"],
+    [type="hidden"],
+    [type="image"]
+  ),
+  textarea,
+  select
+) {
+  transition:
+    border-color 200ms ease,
+    outline-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+/* Clean active state for form fields */
+
+:is(
+  input:not(
+    [type="checkbox"],
+    [type="radio"],
+    [type="range"],
+    [type="file"],
+    [type="color"],
+    [type="button"],
+    [type="submit"],
+    [type="reset"],
+    [type="hidden"],
+    [type="image"]
+  ),
+  textarea,
+  select
+):focus {
+  border-color: var(--color-primary);
+  outline: 1px solid var(--color-primary);
+  outline-offset: -1px;
+  box-shadow: none;
+}
+
+/* Preserve validation errors */
+
+:is(input, textarea, select):is(
+  [aria-invalid="true"],
+  .border-error
+):focus {
+  border-color: var(--color-error);
+  outline-color: var(--color-error);
+}
+
+/* Search field container transitions */
+
+:is(
+  [data-field-group],
+  .border:has(
+    > input:is(
+      [type="search"],
+      [placeholder="Search products..."]
+    )
+  )
+) {
+  transition: border-color 200ms ease;
+}
+
+/* Highlight the complete search container */
+
+:is(
+  [data-field-group],
+  .border:has(
+    > input:is(
+      [type="search"],
+      [placeholder="Search products..."]
+    )
+  )
+):has(> input:focus) {
+  border-color: var(--color-primary);
+}
+
+/* Prevent duplicate borders inside search containers */
+
+:is(
+  [data-field-group],
+  .border:has(
+    > input:is(
+      [type="search"],
+      [placeholder="Search products..."]
+    )
+  )
+) > input:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+/* Maintain focus visibility in high-contrast mode */
+
+@media (forced-colors: active) {
+  :is(input, textarea, select):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  :is(
+    [data-field-group],
+    .border:has(> input[type="search"])
+  ):has(> input:focus-visible) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+/* =========================================
+   LAYOUT UTILITIES
+========================================= */
+
+/* Site container */
 
 @utility site-container {
   width: 100%;
@@ -68,13 +204,21 @@ button:disabled {
   }
 }
 
+/* Reduced motion accessibility */
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
+
+  :is(input, textarea, select),
+  [data-field-group] {
+    transition: none;
+  }
 }
 
 /* Section spacing */
+
 @utility section-spacing {
   padding-block: 32px;
 
@@ -88,6 +232,7 @@ button:disabled {
 }
 
 /* Responsive product grid */
+
 @utility product-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -108,6 +253,7 @@ button:disabled {
 }
 
 /* Section heading */
+
 @utility section-title {
   font-family: var(--font-jakarta), sans-serif;
   font-size: clamp(24px, 3vw, 36px);
@@ -117,6 +263,7 @@ button:disabled {
 }
 
 /* Section description */
+
 @utility section-description {
   font-size: 15px;
   line-height: 1.6;

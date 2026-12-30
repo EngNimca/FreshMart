@@ -58,9 +58,14 @@ export default function Header() {
             {/* Logo */}
             <Link
               href="/"
+              aria-label="Freshmart homepage"
               className="shrink-0 font-heading text-2xl font-bold tracking-tight text-primary-dark"
             >
-              Freshmart<span className="text-accent">.</span>
+              Freshmart
+              <span
+                aria-hidden="true"
+                className="ml-1 inline-block size-2 rounded-full bg-accent align-baseline"
+              />
             </Link>
 
             {/* Desktop Navigation */}
@@ -95,7 +100,7 @@ export default function Header() {
             <div className="order-last w-full lg:order-none lg:ml-auto lg:w-auto lg:min-w-0 lg:max-w-sm lg:flex-1">
               <SearchBar />
             </div>
-
+ 
             {/* Wishlist and Shopping Cart */}
             <div className="ml-auto flex shrink-0 items-center gap-4 lg:ml-0">
 

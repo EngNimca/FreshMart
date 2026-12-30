@@ -13,6 +13,7 @@ interface ProductSectionProps {
   products: Product[];
   href?: string;
   linkLabel?: string;
+  carousel?: boolean;
 }
 
 export default function ProductSection({
@@ -21,12 +22,11 @@ export default function ProductSection({
   products,
   href = "/shop",
   linkLabel = "View all products",
+  carousel = false,
 }: ProductSectionProps) {
   return (
     <section className="section-spacing">
-
       <Container>
-
         <SectionHeading
           title={title}
           description={description}
@@ -41,10 +41,11 @@ export default function ProductSection({
           }
         />
 
-        <ProductGrid products={products} />
-
+        <ProductGrid
+          products={products}
+          carousel={carousel}
+        />
       </Container>
-
     </section>
   );
 }

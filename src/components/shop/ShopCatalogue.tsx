@@ -97,12 +97,10 @@ export default function ShopCatalogue({
 
   return (
     <section className="section-spacing">
-
       <Container>
 
         {/* Collection Tabs */}
         <div className="mb-8 flex flex-wrap gap-3">
-
           {collections.map((collection) => {
             const active =
               collection.id === "offers"
@@ -135,20 +133,21 @@ export default function ShopCatalogue({
               </button>
             );
           })}
-
         </div>
 
+        {/* Shop Layout */}
         <div className="grid items-start gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
 
-          {/* Desktop Sidebar */}
-          <aside className="hidden rounded-xl border border-border bg-white p-5 lg:block">
-
+          {/* Sticky Desktop Sidebar */}
+          <aside
+            aria-label="Product filters"
+            className="hidden rounded-xl border border-border bg-white p-5 lg:sticky lg:top-28 lg:block lg:max-h-[calc(100dvh-8rem)] lg:self-start lg:overflow-y-auto"
+          >
             <ShopFilters
               filters={filters}
               onChange={handleFilterChange}
               onClear={clearFilters}
             />
-
           </aside>
 
           {/* Product Catalogue */}
@@ -156,9 +155,7 @@ export default function ShopCatalogue({
 
             {/* Toolbar */}
             <div className="space-y-4">
-
               <div className="flex flex-wrap items-center justify-between gap-3">
-
                 <p
                   aria-live="polite"
                   className="text-sm font-medium text-muted"
@@ -168,15 +165,17 @@ export default function ShopCatalogue({
 
                 <div className="flex flex-wrap items-center gap-3">
 
+                  {/* Mobile Filters Button */}
                   <button
                     type="button"
                     onClick={() => setFilterOpen(true)}
                     className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-white px-4 text-sm font-medium lg:hidden"
                   >
-                    <FiFilter size={18} />
+                    <FiFilter size={18} aria-hidden="true" />
                     Filters
                   </button>
 
+                  {/* Sorting */}
                   <select
                     aria-label="Sort products"
                     value={sort}
@@ -202,15 +201,15 @@ export default function ShopCatalogue({
                       Name: A–Z
                     </option>
                   </select>
-
                 </div>
-
               </div>
 
               {/* Catalogue Search */}
               <div className="flex items-center gap-3 rounded-lg border border-border bg-white px-4">
-
-                <FiSearch className="shrink-0 text-muted" />
+                <FiSearch
+                  className="shrink-0 text-muted"
+                  aria-hidden="true"
+                />
 
                 <input
                   type="search"
@@ -224,22 +223,19 @@ export default function ShopCatalogue({
                   }}
                   className="min-h-12 min-w-0 flex-1 bg-transparent text-sm"
                 />
-
               </div>
-
             </div>
 
             {/* Product Results */}
             {filteredProducts.length > 0 ? (
               <>
-
                 <ProductGrid
                   products={visibleProducts}
                   className="grid grid-cols-1 gap-4 min-[375px]:grid-cols-2 xl:grid-cols-3"
                 />
 
+                {/* Pagination */}
                 <div className="flex flex-col items-center gap-3 py-4">
-
                   <p className="text-sm text-muted">
                     Showing {visibleProducts.length} of{" "}
                     {filteredProducts.length} products
@@ -255,16 +251,16 @@ export default function ShopCatalogue({
                       Load more products
                     </Button>
                   )}
-
                 </div>
-
               </>
             ) : (
-              <div className="flex flex-col items-center gap-4 rounded-xl border border-border bg-white px-6 py-16 text-center">
 
+              /* Empty Results */
+              <div className="flex flex-col items-center gap-4 rounded-xl border border-border bg-white px-6 py-16 text-center">
                 <FiShoppingBag
                   size={48}
                   className="text-primary"
+                  aria-hidden="true"
                 />
 
                 <h2 className="font-heading text-xl font-bold">
@@ -278,14 +274,10 @@ export default function ShopCatalogue({
                 <Button onClick={clearFilters}>
                   Clear filters
                 </Button>
-
               </div>
             )}
-
           </div>
-
         </div>
-
       </Container>
 
       {/* Mobile Filter Drawer */}
@@ -295,7 +287,6 @@ export default function ShopCatalogue({
         onClose={() => setFilterOpen(false)}
         side="left"
       >
-
         <ShopFilters
           filters={filters}
           onChange={handleFilterChange}
@@ -308,9 +299,7 @@ export default function ShopCatalogue({
         >
           Show {filteredProducts.length} products
         </Button>
-
       </Drawer>
-
     </section>
   );
 }

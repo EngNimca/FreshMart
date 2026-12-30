@@ -98,12 +98,13 @@ export default function ProductCard({
       </div>
 
       <Button
-        className="w-full"
-        onClick={() => onQuickAdd(product)}
-      >
-        <FiShoppingCart size={16} />
-        Add to cart
-      </Button>
+  data-product-cart-button
+  className="w-full"
+  onClick={() => onQuickAdd(product)}
+>
+  <FiShoppingCart size={16} />
+  Add to cart
+</Button>
     </article>
   );
 }

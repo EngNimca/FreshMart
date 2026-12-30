@@ -14,7 +14,6 @@ import { getLocalImage } from "@/lib/images";
 export default function Home() {
   const catalogue = products.map((product) => ({
     ...product,
-
     image:
       product.image ??
       getLocalImage(`/images/products/${product.slug}`),
@@ -61,11 +60,12 @@ export default function Home() {
       <PromotionSection />
 
       <ProductSection
-        title="Fresh deals"
-        description="Save on selected produce."
+        title="Special Offers"
+        description="Enjoy fresh fruits and vegetables at discounted prices."
         products={specialOffers}
         href="/shop?offers=true"
         linkLabel="View all offers"
+        carousel={true}
       />
 
       <HowItWorks />

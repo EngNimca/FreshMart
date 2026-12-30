@@ -6,6 +6,7 @@ import ProductCard from "@/components/product/ProductCard";
 import QuantitySelector from "@/components/product/QuantitySelector";
 import Drawer from "@/components/ui/Drawer";
 import Button from "@/components/ui/Button";
+import PromotionCarousel from "@/components/home/PromotionCarousel";
 
 import { useShop } from "@/context/ShopContext";
 import type { Product } from "@/types/product";
@@ -19,11 +20,13 @@ import {
 interface ProductGridProps {
   products: Product[];
   className?: string;
+  carousel?: boolean;
 }
 
 export default function ProductGrid({
   products,
   className = "product-grid",
+  carousel = false,
 }: ProductGridProps) {
   const {
     cartItems,
@@ -64,23 +67,34 @@ export default function ProductGrid({
     setSelected(null);
   }
 
+  // Reusable product cards
+  const productCards = products.map((product) => (
+    <ProductCard
+      key={product.slug}
+      product={product}
+      saved={wishlist.includes(product.slug)}
+      onToggleWishlist={(item) =>
+        toggleWishlist(item.slug)
+      }
+      onQuickAdd={handleQuickAdd}
+    />
+  ));
+
   return (
     <>
-      <div className={className}>
-
-        {products.map((product) => (
-          <ProductCard
-            key={product.slug}
-            product={product}
-            saved={wishlist.includes(product.slug)}
-            onToggleWishlist={(item) =>
-              toggleWishlist(item.slug)
-            }
-            onQuickAdd={handleQuickAdd}
-          />
-        ))}
-
-      </div>
+      {/* Product display */}
+      {carousel && products.length > 1 ? (
+        <PromotionCarousel
+          slides={productCards}
+          layout="products"
+          ariaLabel="Special offers products"
+          suspended={selected !== null}
+        />
+      ) : (
+        <div className={className}>
+          {productCards}
+        </div>
+      )}
 
       <p
         aria-live="polite"
@@ -89,6 +103,7 @@ export default function ProductGrid({
         {message}
       </p>
 
+      {/* Quantity selection drawer */}
       <Drawer
         title="Choose your amount"
         open={selected !== null}
@@ -96,9 +111,7 @@ export default function ProductGrid({
       >
         {selected && (
           <div className="space-y-6">
-
             <div className="space-y-2">
-
               <h3 className="font-heading text-xl font-bold">
                 {selected.name}
               </h3>
@@ -117,11 +130,10 @@ export default function ProductGrid({
                   Pack size: {selected.packSize}
                 </p>
               )}
-
             </div>
 
+            {/* Weight or quantity selection */}
             <div className="space-y-3">
-
               <p className="text-sm font-semibold">
                 {selected.unit === "kg"
                   ? "Select weight"
@@ -130,7 +142,6 @@ export default function ProductGrid({
 
               {selected.unit === "kg" && (
                 <div className="flex flex-wrap gap-2">
-
                   {[0.5, 1, 2, 5].map((amount) => (
                     <button
                       key={amount}
@@ -146,7 +157,6 @@ export default function ProductGrid({
                       {amount} kg
                     </button>
                   ))}
-
                 </div>
               )}
 
@@ -155,11 +165,10 @@ export default function ProductGrid({
                 quantity={quantity}
                 onChange={setQuantity}
               />
-
             </div>
 
+            {/* Calculated total */}
             <div className="flex items-center justify-between border-t border-border pt-4">
-
               <span className="font-semibold">
                 Item total
               </span>
@@ -173,9 +182,9 @@ export default function ProductGrid({
                   )
                 )}
               </span>
-
             </div>
 
+            {/* Quantity validation */}
             {exceedsLimit && (
               <p className="text-sm text-error" role="status">
                 Maximum allowed amount is 20 {selected.unit}.
@@ -190,11 +199,9 @@ export default function ProductGrid({
             >
               Add to cart
             </Button>
-
           </div>
         )}
       </Drawer>
-
     </>
   );
 }

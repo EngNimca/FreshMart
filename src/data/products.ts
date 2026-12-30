@@ -9,6 +9,7 @@ export const products: Product[] = [
     description: "Crisp red apples with a sweet, refreshing flavor.",
     unit: "kg",
     priceCents: 300,
+    originalPriceCents: 350,
   },
   {
     slug: "green-apples",
@@ -34,6 +35,7 @@ export const products: Product[] = [
     description: "Sweet and juicy oranges for snacks or fresh juice.",
     unit: "kg",
     priceCents: 250,
+    originalPriceCents: 300,
   },
   {
     slug: "fresh-mangoes",
@@ -42,6 +44,7 @@ export const products: Product[] = [
     description: "Fragrant mangoes with sweet golden flesh.",
     unit: "kg",
     priceCents: 350,
+    originalPriceCents: 400,
   },
   {
     slug: "seedless-grapes",

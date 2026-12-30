@@ -55,13 +55,13 @@ export default function SearchBar() {
         }
       }}
     >
-
+      {/* Search form */}
       <form
         role="search"
+        data-field-group
         onSubmit={handleSearch}
         className="flex items-center gap-2 rounded-lg border border-border bg-background p-1"
       >
-
         <input
           type="search"
           aria-label="Search products"
@@ -73,21 +73,19 @@ export default function SearchBar() {
             setQuery(event.target.value);
             setShowResults(true);
           }}
-          className="min-h-11 min-w-0 flex-1 rounded-md bg-transparent px-3 text-sm placeholder:text-muted"
+          className="min-h-11 min-w-0 flex-1 rounded-md border-0 bg-transparent px-3 text-sm placeholder:text-muted"
         />
 
         <Button type="submit">
           Search
         </Button>
-
       </form>
 
+      {/* Search results */}
       {showResults && search && (
         <div className="absolute inset-x-0 top-full z-50 mt-2 rounded-xl border border-border bg-white p-2 shadow-lg">
-
           {matches.length > 0 ? (
             <>
-
               {matches.map((product) => (
                 <Link
                   key={product.slug}
@@ -95,22 +93,18 @@ export default function SearchBar() {
                   onClick={() => setShowResults(false)}
                   className="flex items-center justify-between gap-3 rounded-lg px-3 py-3 hover:bg-mint"
                 >
-
                   <div className="flex items-center gap-2">
-
                     <FiSearch className="shrink-0 text-muted" />
 
                     <span className="text-sm font-medium">
                       {product.name}
                     </span>
-
                   </div>
 
                   <span className="shrink-0 text-xs font-semibold text-primary">
                     {formatPrice(product.priceCents)}
                     /{product.unit}
                   </span>
-
                 </Link>
               ))}
 
@@ -121,17 +115,14 @@ export default function SearchBar() {
               >
                 View all results
               </Link>
-
             </>
           ) : (
             <p className="p-3 text-sm text-muted">
               No products found.
             </p>
           )}
-
         </div>
       )}
-
     </div>
   );
 }
